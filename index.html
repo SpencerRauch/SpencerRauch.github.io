@@ -49,7 +49,7 @@
         "hasOccupation": {
             "@type": "Occupation",
             "name": "Software Engineer",
-            "skills": "React, TypeScript, JavaScript, NestJS, Node.js, C#, .NET, ASP.NET Core, REST APIs, OAuth, webhooks, PostgreSQL, SQL Server, Prisma, Dapper, Redis, AWS, Cloudflare, CI/CD"
+            "skills": "React, React Router, Next.js, TypeScript, JavaScript, NestJS, Node.js, C#, .NET, ASP.NET Core, REST APIs, OAuth, webhooks, PostgreSQL, SQL Server, MongoDB, Prisma, Dapper, Redis, Microsoft Graph, Stripe, ServiceTitan API, AWS, Azure, Cloudflare, CI/CD"
         },
         "alumniOf": {
             "@type": "CollegeOrUniversity",
@@ -60,7 +60,7 @@
             "credentialCategory": "degree",
             "name": "B.S. Computer Science, Software Engineering concentration (summa cum laude)"
         },
-        "knowsAbout": ["React", "TypeScript", "NestJS", "C#", ".NET", "PostgreSQL", "SQL Server", "API integrations", "Calendar synchronization", "Data integration", "Production debugging"],
+        "knowsAbout": ["React", "TypeScript", "NestJS", "C#", ".NET", "PostgreSQL", "SQL Server", "API integrations", "Microsoft 365 integration", "Payments", "Calendar synchronization", "Data integration", "Application security", "Production debugging"],
         "sameAs": [
             "https://www.linkedin.com/in/spencer-rauch/",
             "https://github.com/SpencerRauch"
@@ -98,7 +98,7 @@
             <div class="wrap">
                 <p class="eyebrow">Full-stack software engineer</p>
                 <h1 id="hero-title">Software that connects the pieces.</h1>
-                <p class="lede">I'm Spencer, a full-stack software engineer working across frontend applications, APIs, and data systems. I'm at my best when a workflow crosses several services, requires careful data modeling, and needs to hold up in production.</p>
+                <p class="lede">I'm Spencer, a full-stack software engineer working across frontend applications, APIs, and data systems. I'm at my best when a workflow crosses several services, requires careful data modeling, and needs to hold up in production. I'm currently the primary engineer on my client's internal operations platform, with more than 800 merged pull requests since May 2025.</p>
                 <div class="actions">
                     <a class="btn btn-primary" href="work.html">See the work</a>
                     <a class="btn btn-secondary" href="resume.pdf">Download resume (PDF)</a>
@@ -116,28 +116,28 @@
                 <div class="section-head">
                     <p class="eyebrow">Selected work</p>
                     <h2 id="work-title">Systems people rely on every day</h2>
-                    <p>From appointment scheduling and calendar synchronization to estimate workflows and operational reporting. These case studies cover the problem, my part in it, and how the work was approached. Details are kept general to protect my client's internal systems.</p>
+                    <p>From self-serve quoting and sales pipelines to payments, scheduling, and operational reporting. These case studies cover the problem, my part in it, and how the work was approached. Details are kept general to protect my client's internal systems.</p>
                 </div>
                 <div class="card-grid">
                     <article class="card">
-                        <h3><a href="work.html#scheduling">Scheduling and messaging platform</a></h3>
-                        <p>Appointment booking and administration kept in two-way sync with staff Outlook calendars, with role-aware permissions, recurring schedules, and automated SMS and email touchpoints.</p>
+                        <h3><a href="work.html#estimates">Self-serve quoting platform</a></h3>
+                        <p>Replaced a vendor-owned quote app with a self-serve flow across React, NestJS, and C#/.NET, with multi-device handoff and conflict-safe drafts. More than 36,000 customer links and 717 completed estimates in three months.</p>
                         <ul class="tags" aria-label="Technologies">
-                            <li>React</li><li>NestJS</li><li>PostgreSQL</li><li>Cronofy</li>
+                            <li>React Router</li><li>NestJS</li><li>C#/.NET</li><li>SQL Server</li>
                         </ul>
                     </article>
                     <article class="card">
-                        <h3><a href="work.html#estimates">Cross-system estimate and survey platform</a></h3>
-                        <p>Multi-step estimate forms, structured site surveys, and pricing tools spanning a React client, a NestJS integration API, and a C#/.NET core API.</p>
+                        <h3><a href="work.html#pipeline">Sales pipeline from real email and SMS</a></h3>
+                        <p>A least-privilege Microsoft 365 integration and SMS attribution that move deals through stages based on what actually happened, plus the data fixes that made the numbers trustworthy.</p>
                         <ul class="tags" aria-label="Technologies">
-                            <li>TypeScript</li><li>NestJS</li><li>C#/.NET</li><li>SQL Server</li>
+                            <li>Microsoft Graph</li><li>Entra ID</li><li>NestJS</li><li>MongoDB</li>
                         </ul>
                     </article>
                     <article class="card">
-                        <h3><a href="work.html#reliability">Production reliability and performance</a></h3>
-                        <p>Tracking down database connection exhaustion, a slow frontend build, and requests retried even though they could never succeed, then fixing the root cause and confirming the fix in production.</p>
+                        <h3><a href="work.html#service-portal">Service portal with payments</a></h3>
+                        <p>Personal links for lapsed service customers, Stripe membership checkout, and idempotent write-back to a field-service platform that bills customers.</p>
                         <ul class="tags" aria-label="Technologies">
-                            <li>Prisma</li><li>NestJS</li><li>Tailwind</li><li>Debugging</li>
+                            <li>Stripe</li><li>ServiceTitan</li><li>NestJS</li><li>PostgreSQL</li>
                         </ul>
                     </article>
                 </div>
@@ -156,7 +156,7 @@
                     <div>
                         <h3>Frontend</h3>
                         <ul>
-                            <li>React</li>
+                            <li>React, React Router, Next.js</li>
                             <li>TypeScript / JavaScript</li>
                             <li>Vite, Redux</li>
                             <li>Tailwind, HTML/CSS</li>
@@ -176,7 +176,7 @@
                         <ul>
                             <li>PostgreSQL, SQL Server</li>
                             <li>Prisma, Dapper</li>
-                            <li>Redis</li>
+                            <li>MongoDB, Redis</li>
                             <li>Backfills and data reconciliation</li>
                         </ul>
                     </div>
@@ -185,7 +185,7 @@
                         <ul>
                             <li>Git, CI/CD</li>
                             <li>AWS, Cloudflare</li>
-                            <li>Background jobs, third-party integrations</li>
+                            <li>Microsoft 365, Stripe, ServiceTitan, Cronofy</li>
                             <li>Production debugging</li>
                         </ul>
                     </div>

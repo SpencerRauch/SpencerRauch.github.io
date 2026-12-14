@@ -5,14 +5,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Work — Spencer Rauch</title>
-    <meta name="description" content="Case studies from Spencer Rauch's production engineering work: scheduling and calendar sync, a cross-system estimate platform, field-service data integration, and production reliability fixes.">
+    <meta name="description" content="Case studies from Spencer Rauch's production engineering work: self-serve quoting, a sales pipeline built from Microsoft 365 email and SMS, a service portal with Stripe payments, field-service data integration, scheduling and calendar sync, and production reliability and security.">
     <link rel="canonical" href="https://spencergr.com/work.html">
     <meta name="theme-color" content="#2b6b68">
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Spencer Rauch">
     <meta property="og:title" content="Work — Spencer Rauch">
-    <meta property="og:description" content="Case studies: scheduling and calendar sync, cross-system estimate workflows, data integration, and production reliability.">
+    <meta property="og:description" content="Case studies: self-serve quoting, an email and SMS sales pipeline, payments and field-service write-back, data integration, scheduling, and production reliability.">
     <meta property="og:url" content="https://spencergr.com/work.html">
     <meta property="og:image" content="https://spencergr.com/img/og-image.png">
     <meta property="og:image:width" content="1200">
@@ -56,21 +56,363 @@
             <div class="wrap">
                 <p class="eyebrow">Work</p>
                 <h1 id="page-title">Case studies</h1>
-                <p class="lede">From appointment scheduling and calendar synchronization to estimate workflows and operational reporting, I build systems people rely on every day. Most of this work is internal business software for a single client, so these write-ups describe the problems and the approach without exposing data, screenshots, or proprietary code.</p>
+                <p class="lede">From self-serve quoting and sales pipelines to payments, scheduling, and operational reporting, I build systems people rely on every day. I'm the primary engineer on my client's internal operations platform. Because this is internal business software for a single client, these write-ups describe the problems and the approach without exposing data, screenshots, or proprietary code.</p>
+                <dl class="stats" aria-label="Contribution summary, May 2025 to December 2026">
+                    <div><dt>821</dt><dd>merged pull requests in 19 months</dd></div>
+                    <div><dt>78% · 64%</dt><dd>of merged pull requests to the platform's admin UI and API since I joined</dd></div>
+                    <div><dt>31</dt><dd>API modules I originated, plus 8 of 12 domain modules in the .NET core API</dd></div>
+                    <div><dt>9</dt><dd>repositories with merged work across React, NestJS, Next.js, and C#/.NET</dd></div>
+                </dl>
                 <ol class="toc">
-                    <li><a href="#scheduling"><span class="num">01</span>Scheduling and messaging platform<span class="sub">Two-way Outlook sync, admin calendar, automated messaging</span></a></li>
-                    <li><a href="#estimates"><span class="num">02</span>Cross-system estimate and survey platform<span class="sub">Multi-step forms across React, NestJS, and .NET</span></a></li>
-                    <li><a href="#integration"><span class="num">03</span>Service operations data integration<span class="sub">Six-tenant sync and classification pipeline</span></a></li>
-                    <li><a href="#reliability"><span class="num">04</span>Production reliability and performance<span class="sub">Connection pools, build times, wasted retries</span></a></li>
+                    <li><a href="#estimates"><span class="num">01</span>Self-serve quoting platform<span class="sub">Replacing a vendor's app across React, NestJS, and .NET</span></a></li>
+                    <li><a href="#pipeline"><span class="num">02</span>Sales pipeline from real email and SMS<span class="sub">Microsoft 365 integration and attribution fixes</span></a></li>
+                    <li><a href="#service-portal"><span class="num">03</span>Service portal with payments<span class="sub">Stripe checkout and field-service write-back</span></a></li>
+                    <li><a href="#integration"><span class="num">04</span>Service operations data integration<span class="sub">Six-tenant sync and classification pipeline</span></a></li>
+                    <li><a href="#scheduling"><span class="num">05</span>Scheduling and messaging platform<span class="sub">Two-way Outlook sync, admin calendar, automated messaging</span></a></li>
+                    <li><a href="#reliability"><span class="num">06</span>Production reliability and security<span class="sub">Connection pools, a poisoned cache, exposed hashes</span></a></li>
                 </ol>
             </div>
         </section>
 
-        <!-- ============ 01 Scheduling ============ -->
+        <!-- ============ 01 Estimates ============ -->
+        <section class="section case" id="estimates" aria-labelledby="estimates-title">
+            <div class="wrap">
+                <div class="case-head">
+                    <p class="context">01 · Contract engineer, Canter Power Systems · 2025 – 2026</p>
+                    <h2 id="estimates-title">Self-serve quoting platform</h2>
+                    <p class="lede">Customers used to request a generator quote through an app a vendor owned and the company couldn't change. I replaced it with a self-serve flow the company controls, built on the estimate platform the sales team already used.</p>
+                    <ul class="tags" aria-label="Technologies">
+                        <li>React Router</li><li>TypeScript</li><li>NestJS</li><li>C#/.NET</li><li>ASP.NET Core</li><li>SQL Server</li>
+                    </ul>
+                </div>
+                <dl class="glance">
+                    <div><dt>My role</dt><dd>Led the replacement of the vendor's app across four repositories, and built features across the platform's React, NestJS, and .NET services, including the October 2026 form redesign.</dd></div>
+                    <div><dt>Scope</dt><dd>Customer and sales-rep quote forms, site surveys and photos, load sizing, pricebook, payment schedules, quote delivery, and the dashboards that track them.</dd></div>
+                    <div><dt>What changed</dt><dd>More than 36,000 customer links issued in three months, and 717 completed self-serve estimates. Customers can save, resume, and switch devices mid-form, and sales can see where each one stopped.</dd></div>
+                </dl>
+                <div class="case-body">
+                    <div>
+                        <h3>Problem</h3>
+                        <p>Quoting a home standby generator needs a lot of structured information: what the customer wants to power, what the site looks like, which unit fits the load, current pricing, and how payment will be scheduled. Customers and sales reps both fill parts of it in, often over several sessions. The customer-facing version lived in a vendor's app, so the company couldn't change the questions, match its brand, or see where people gave up.</p>
+
+                        <h3>Approach</h3>
+                        <ul>
+                            <li>Replaced the vendor's app with a link-based flow in the customer hub. Each lead gets an identity that exists before an estimate does, created with an atomic get-or-create.</li>
+                            <li>Submitted through the vendor's existing stored procedures instead of reimplementing them. Reading the procedure bodies first showed they already assigned sales reps by branch, so that logic didn't need rebuilding.</li>
+                            <li>Built multi-step customer and sales-rep forms with saved drafts that stay compatible across form versions, plus the load calculations that feed generator selection.</li>
+                            <li>Added structured site surveys with photos, including a "text me the link" handoff so someone on a computer can take the photos on their phone.</li>
+                            <li>Built admin dashboards showing percent complete, what's still missing, a funnel from opened to sold, and where people stop.</li>
+                            <li>A utility partner was about to email its customers, and the response could outrun in-home visit capacity. In one day I added a self-serve option to the embedded booking portal, live before the campaign went out. The campaign brought in more than 400 leads.</li>
+                            <li>Delivered finished quotes through a no-login customer page, with a mobile-friendly HTML version and a PDF fallback.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <figure class="figure">
+                            <svg viewBox="0 0 560 300" role="img" aria-labelledby="dgA-title">
+                                <title id="dgA-title">Simplified architecture: estimate forms, an admin console, and a phone photo handoff connect to a NestJS integration API and a C#/.NET core API, which persists to SQL Server.</title>
+                                <defs>
+                                    <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0 10 5 0 10z" /></marker>
+                                </defs>
+                                <rect class="dg-box" x="10" y="20" width="150" height="60" rx="5" />
+                                <text class="dg-title" x="85" y="47" text-anchor="middle">Estimate forms</text>
+                                <text class="dg-sub" x="85" y="64" text-anchor="middle">customer · rep</text>
+
+                                <rect class="dg-box" x="10" y="120" width="150" height="60" rx="5" />
+                                <text class="dg-title" x="85" y="147" text-anchor="middle">Admin console</text>
+                                <text class="dg-sub" x="85" y="164" text-anchor="middle">pricebook · surveys</text>
+
+                                <rect class="dg-box ext" x="10" y="220" width="150" height="60" rx="5" />
+                                <text class="dg-title" x="85" y="247" text-anchor="middle">Phone</text>
+                                <text class="dg-sub" x="85" y="264" text-anchor="middle">photo handoff</text>
+
+                                <rect class="dg-box accent" x="215" y="120" width="140" height="60" rx="5" />
+                                <text class="dg-title" x="285" y="147" text-anchor="middle">Integration API</text>
+                                <text class="dg-sub" x="285" y="164" text-anchor="middle">NestJS</text>
+
+                                <rect class="dg-box accent" x="400" y="20" width="150" height="60" rx="5" />
+                                <text class="dg-title" x="475" y="47" text-anchor="middle">Core API</text>
+                                <text class="dg-sub" x="475" y="64" text-anchor="middle">C#/.NET</text>
+
+                                <rect class="dg-box" x="400" y="220" width="150" height="60" rx="5" />
+                                <text class="dg-title" x="475" y="247" text-anchor="middle">SQL Server</text>
+                                <text class="dg-sub" x="475" y="264" text-anchor="middle">relational data</text>
+
+                                <path class="dg-line" d="M162 42 H398" marker-end="url(#arrA)" />
+                                <text class="dg-label" x="280" y="35" text-anchor="middle">drafts · estimates</text>
+                                <path class="dg-line" d="M162 64 H185 V140 H213" marker-end="url(#arrA)" />
+                                <path class="dg-line" d="M162 150 H213" marker-end="url(#arrA)" />
+                                <path class="dg-line" d="M162 250 H195 V160 H213" marker-end="url(#arrA)" />
+                                <path class="dg-line" d="M357 150 H378 V64 H398" marker-start="url(#arrA)" marker-end="url(#arrA)" />
+                                <path class="dg-line" d="M475 82 V218" marker-end="url(#arrA)" />
+                                <text class="dg-label" x="482" y="154">persistence</text>
+                            </svg>
+                            <figcaption>Simplified architecture. Service names are generalized.</figcaption>
+                        </figure>
+
+                        <h3>Constraints and decisions</h3>
+                        <ul>
+                            <li>A form redesign is also a data migration. Old drafts and older records had to keep working, which meant versioning both the inputs and the reports built on them.</li>
+                            <li>Changes had to ship together across four repositories (client, integration API, core API, and admin UI), so contracts between services were settled before implementation.</li>
+                            <li>The phone handoff created a new failure mode: the customer's computer, still open on an older copy, could overwrite the photos they had just added from their phone. Every save carries the revision it was based on, and the server refuses saves based on an outdated revision.</li>
+                            <li>Uploaded photos are scoped to the lead they belong to and validated server-side, so the public form can't be used to reach other files.</li>
+                            <li>Reuse beat rewriting when the vendor's logic was already right. Calling its procedures kept a single source of truth for rep assignment while everything around it changed.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ 02 Pipeline ============ -->
+        <section class="section case" id="pipeline" aria-labelledby="pipeline-title">
+            <div class="wrap">
+                <div class="case-head">
+                    <p class="context">02 · Contract engineer, Canter Power Systems · 2026</p>
+                    <h2 id="pipeline-title">Sales pipeline from real email and SMS</h2>
+                    <p class="lede">Leadership wanted to see where every self-serve deal stood without asking sales reps to update records by hand. The answer was already in the sales team's mailboxes and text threads.</p>
+                    <ul class="tags" aria-label="Technologies">
+                        <li>Microsoft Graph</li><li>Entra ID</li><li>Exchange</li><li>NestJS</li><li>MongoDB</li><li>SQL Server</li><li>React</li>
+                    </ul>
+                </div>
+                <dl class="glance">
+                    <div><dt>My role</dt><dd>Designed and built the mail integration, lead matching, and pipeline end to end, and walked the company's Microsoft 365 administrator through the tenant setup.</dd></div>
+                    <div><dt>Scope</dt><dd>Two Microsoft 365 mailboxes, the SMS inbox, quote delivery, lead matching, pipeline stages, and a sales workspace in the admin platform.</dd></div>
+                    <div><dt>What changed</dt><dd>Deals move through stages based on what actually happened: quote sent, customer replied, sold. Fixing two data problems removed false "engaged" leads and misfiled texts.</dd></div>
+                </dl>
+                <div class="case-body">
+                    <div>
+                        <h3>Problem</h3>
+                        <p>Sales conversations happened in two Outlook mailboxes and an SMS inbox. Nothing connected a message to the lead it was about, so nobody could tell which customers had seen a quote, which had replied, and which had gone quiet.</p>
+
+                        <h3>Approach</h3>
+                        <ul>
+                            <li>Registered one Microsoft Entra app per environment with certificate credentials and no tenant-wide mail permission. Exchange RBAC for Applications grants access only to mailboxes in one mail-enabled security group.</li>
+                            <li>Polled each mailbox every minute with Graph delta queries, inside a time budget and a distributed lock, and stored each message once.</li>
+                            <li>Matched messages to leads by address, then thread, then an ID in the subject, with an unmatched list for staff to resolve. Detected bounces, and quote links in sent mail.</li>
+                            <li>Recorded every quote link sent from the SMS inbox as a send event, so stages come from real activity instead of manual updates.</li>
+                            <li>Built the pipeline board, a daily task view, and a customer timeline from the product director's prototypes, connected to live data.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <figure class="figure">
+                            <svg viewBox="0 0 560 300" role="img" aria-labelledby="dgP-title">
+                                <title id="dgP-title">Simplified architecture: Microsoft 365 mailboxes and the SMS inbox feed a NestJS sync and matching service, which stores messages in MongoDB, matches them to CRM leads, and drives the sales pipeline.</title>
+                                <defs>
+                                    <marker id="arrP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0 10 5 0 10z" /></marker>
+                                </defs>
+                                <rect class="dg-box ext" x="10" y="30" width="150" height="60" rx="5" />
+                                <text class="dg-title" x="85" y="57" text-anchor="middle">Microsoft 365</text>
+                                <text class="dg-sub" x="85" y="74" text-anchor="middle">Graph · scoped access</text>
+
+                                <rect class="dg-box" x="10" y="150" width="150" height="60" rx="5" />
+                                <text class="dg-title" x="85" y="177" text-anchor="middle">SMS inbox</text>
+                                <text class="dg-sub" x="85" y="194" text-anchor="middle">texts · quote links</text>
+
+                                <rect class="dg-box accent" x="210" y="70" width="150" height="100" rx="5" />
+                                <text class="dg-title" x="285" y="108" text-anchor="middle">Sync &amp; matching</text>
+                                <text class="dg-sub" x="285" y="126" text-anchor="middle">NestJS</text>
+                                <text class="dg-sub" x="285" y="144" text-anchor="middle">delta · dedupe · match</text>
+
+                                <rect class="dg-box" x="210" y="235" width="150" height="60" rx="5" />
+                                <text class="dg-title" x="285" y="262" text-anchor="middle">MongoDB</text>
+                                <text class="dg-sub" x="285" y="279" text-anchor="middle">messages · events</text>
+
+                                <rect class="dg-box" x="400" y="10" width="150" height="60" rx="5" />
+                                <text class="dg-title" x="475" y="37" text-anchor="middle">CRM leads</text>
+                                <text class="dg-sub" x="475" y="54" text-anchor="middle">SQL Server</text>
+
+                                <rect class="dg-box accent" x="400" y="120" width="150" height="60" rx="5" />
+                                <text class="dg-title" x="475" y="147" text-anchor="middle">Pipeline</text>
+                                <text class="dg-sub" x="475" y="164" text-anchor="middle">board · timeline</text>
+
+                                <path class="dg-line" d="M162 60 H185 V100 H208" marker-end="url(#arrP)" />
+                                <path class="dg-line" d="M162 180 H185 V140 H208" marker-end="url(#arrP)" />
+                                <path class="dg-line" d="M362 95 H380 V40 H398" marker-start="url(#arrP)" marker-end="url(#arrP)" />
+                                <text class="dg-label" x="374" y="60" text-anchor="end">match</text>
+                                <path class="dg-line" d="M362 150 H398" marker-end="url(#arrP)" />
+                                <path class="dg-line" d="M285 172 V233" marker-end="url(#arrP)" />
+                            </svg>
+                            <figcaption>Simplified architecture. Dashed box is a third-party service.</figcaption>
+                        </figure>
+
+                        <h3>Constraints and decisions</h3>
+                        <ul>
+                            <li>The first numbers looked too good. 252 of 615 inbound emails came from the company's own domain: a quote CC'd to a colleague synced into their mailbox as "inbound" and counted as a customer reply. Classifying direction by sender and keeping one copy per message moved about 53 leads back to the right stage.</li>
+                            <li>Texts were landing on the wrong lead. The cause was duplicate customer records: in 30 days, 325 of about 11,000 texted numbers belonged to more than one lead. Choosing the active lead when each message is written, instead of inheriting the last one used, fixed both send paths.</li>
+                            <li>Least privilege first. Mailbox access is limited by group membership in Exchange, not by a permission that covers the whole tenant, and read-only behavior is enforced in code.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ 03 Service portal ============ -->
+        <section class="section case" id="service-portal" aria-labelledby="portal-title">
+            <div class="wrap">
+                <div class="case-head">
+                    <p class="context">03 · Contract engineer, Canter Power Systems · 2026</p>
+                    <h2 id="portal-title">Service portal with payments</h2>
+                    <p class="lede">A pilot to bring back lapsed service customers: text each one a personal link where they can request maintenance or buy a membership, and have the work reach the field-service system without anyone entering it twice.</p>
+                    <ul class="tags" aria-label="Technologies">
+                        <li>Stripe</li><li>ServiceTitan API</li><li>NestJS</li><li>Prisma</li><li>PostgreSQL</li><li>React Router</li>
+                    </ul>
+                </div>
+                <dl class="glance">
+                    <div><dt>My role</dt><dd>Built the portal, payments, and write-back end to end, working with the CEO on the customer flow and with the company's ServiceTitan administrator on configuration.</dd></div>
+                    <div><dt>Scope</dt><dd>Customer matching, personal links, the customer page, Stripe membership checkout, ServiceTitan job and membership creation, and per-tenant admin settings.</dd></div>
+                    <div><dt>What changed</dt><dd>Staff paste a customer list and get personal links back. Customers request service or buy a plan online, and a membership purchase creates the membership and its first visit in ServiceTitan automatically.</dd></div>
+                </dl>
+                <div class="case-body">
+                    <div>
+                        <h3>Problem</h3>
+                        <p>Customers whose maintenance had lapsed were spread across a CRM and a field-service platform that shared no reliable key. Turning a customer's "yes" into a scheduled visit took a phone call and manual entry in two systems.</p>
+
+                        <h3>Approach</h3>
+                        <ul>
+                            <li>Matched CRM customers to ServiceTitan locations through a shared custom field, falling back to phone number plus a normalized street address. Every match reports how it matched, or why it couldn't.</li>
+                            <li>Keyed links by service location, since that's where the work happens and what job creation needs, with key rotation and compare-and-swap updates.</li>
+                            <li>Added Stripe subscription checkout for maintenance plans, processed through webhooks with a scheduled sweep as a backstop.</li>
+                            <li>Wrote back to ServiceTitan: the membership sale and its pricing, the first scheduled visit, and the job booking.</li>
+                            <li>Moved tenant-specific IDs and plan settings out of environment variables into an admin-only settings page, so adding a tenant is configuration, not a deploy.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <figure class="figure">
+                            <svg viewBox="0 0 560 300" role="img" aria-labelledby="dgS-title">
+                                <title id="dgS-title">Simplified architecture: a customer page and the admin UI call a NestJS portal API backed by PostgreSQL. The API takes payments through Stripe, writes jobs and memberships to ServiceTitan, and reads customer records from the CRM for matching.</title>
+                                <defs>
+                                    <marker id="arrS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0 10 5 0 10z" /></marker>
+                                </defs>
+                                <rect class="dg-box" x="10" y="30" width="150" height="60" rx="5" />
+                                <text class="dg-title" x="85" y="57" text-anchor="middle">Customer page</text>
+                                <text class="dg-sub" x="85" y="74" text-anchor="middle">personal link</text>
+
+                                <rect class="dg-box" x="10" y="150" width="150" height="60" rx="5" />
+                                <text class="dg-title" x="85" y="177" text-anchor="middle">Admin UI</text>
+                                <text class="dg-sub" x="85" y="194" text-anchor="middle">links · settings</text>
+
+                                <rect class="dg-box accent" x="210" y="70" width="150" height="100" rx="5" />
+                                <text class="dg-title" x="285" y="108" text-anchor="middle">Portal API</text>
+                                <text class="dg-sub" x="285" y="126" text-anchor="middle">NestJS</text>
+                                <text class="dg-sub" x="285" y="144" text-anchor="middle">idempotent writes</text>
+
+                                <rect class="dg-box" x="210" y="235" width="150" height="60" rx="5" />
+                                <text class="dg-title" x="285" y="262" text-anchor="middle">PostgreSQL</text>
+                                <text class="dg-sub" x="285" y="279" text-anchor="middle">links · payments</text>
+
+                                <rect class="dg-box ext" x="400" y="10" width="150" height="60" rx="5" />
+                                <text class="dg-title" x="475" y="37" text-anchor="middle">Stripe</text>
+                                <text class="dg-sub" x="475" y="54" text-anchor="middle">checkout · webhooks</text>
+
+                                <rect class="dg-box ext" x="400" y="120" width="150" height="60" rx="5" />
+                                <text class="dg-title" x="475" y="147" text-anchor="middle">ServiceTitan</text>
+                                <text class="dg-sub" x="475" y="164" text-anchor="middle">jobs · memberships</text>
+
+                                <rect class="dg-box ext" x="400" y="235" width="150" height="60" rx="5" />
+                                <text class="dg-title" x="475" y="262" text-anchor="middle">CRM</text>
+                                <text class="dg-sub" x="475" y="279" text-anchor="middle">customer matching</text>
+
+                                <path class="dg-line" d="M162 60 H185 V100 H208" marker-start="url(#arrS)" marker-end="url(#arrS)" />
+                                <path class="dg-line" d="M162 180 H185 V140 H208" marker-end="url(#arrS)" />
+                                <path class="dg-line" d="M362 95 H380 V40 H398" marker-start="url(#arrS)" marker-end="url(#arrS)" />
+                                <path class="dg-line" d="M362 150 H398" marker-end="url(#arrS)" />
+                                <path class="dg-line" d="M362 165 H380 V265 H398" marker-start="url(#arrS)" />
+                                <path class="dg-line" d="M285 172 V233" marker-end="url(#arrS)" />
+                            </svg>
+                            <figcaption>Simplified architecture. Dashed boxes are third-party services.</figcaption>
+                        </figure>
+
+                        <h3>Constraints and decisions</h3>
+                        <ul>
+                            <li>Writing to a system that bills customers should be boring. Every request is stored with its exact payloads and is idempotent per client request. Live writes sit behind a flag and can be limited to specific locations, which let the rollout start with test records.</li>
+                            <li>Uncertain outcomes are never retried blindly. If a write may or may not have happened, the record goes to "needs review" for a person to check.</li>
+                            <li>A per-location advisory lock prevents two live membership sales for the same home.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ 04 Integration ============ -->
+        <section class="section case" id="integration" aria-labelledby="integration-title">
+            <div class="wrap">
+                <div class="case-head">
+                    <p class="context">04 · Contract engineer, Canter Power Systems · 2026</p>
+                    <h2 id="integration-title">Service operations data integration</h2>
+                    <p class="lede">Synchronizing customer, equipment, and maintenance data from a field-service platform into internal reporting.</p>
+                    <ul class="tags" aria-label="Technologies">
+                        <li>ServiceTitan API</li><li>NestJS</li><li>TypeScript</li><li>PostgreSQL</li><li>Background jobs</li><li>React</li>
+                    </ul>
+                </div>
+                <dl class="glance">
+                    <div><dt>My role</dt><dd>Built the integration end to end, from the first API connection to the reporting UI. Ported a colleague's equipment and membership classification rules into the pipeline.</dd></div>
+                    <div><dt>Scope</dt><dd>Six tenants: incremental sync, backfills, a daily classification pipeline, query APIs, reporting, and CSV exports.</dd></div>
+                    <div><dt>What changed</dt><dd>Previously missing inactive customers now sync with their equipment history, and equipment and memberships are classified for reporting.</dd></div>
+                </dl>
+                <div class="case-body">
+                    <div>
+                        <h3>Problem</h3>
+                        <p>Service history lived in ServiceTitan across six tenants. Internal reporting was missing customers and couldn't reliably tell which equipment was a generator, which service visits were maintenance, or which customers were covered by a maintenance plan or warranty.</p>
+
+                        <h3>Approach</h3>
+                        <ul>
+                            <li>Built incremental synchronization across all six tenants, with a watermark that only moves forward so an interrupted run can't skip records.</li>
+                            <li>Tracked down why customers were missing. The platform's list endpoint silently leaves out inactive customers unless asked for them explicitly, even though those customers still own real equipment and service history.</li>
+                            <li>Combined the classification steps (equipment, service activity, membership types, warranty status) into one ordered daily pipeline, with a shared lock and a "last updated" freshness indicator in the admin UI.</li>
+                            <li>Added chunked seeding so large backfills could run on a smaller staging database without dropping connections, leaving production behavior unchanged.</li>
+                            <li>Built reporting UI, CSV exports with stable IDs for reconciliation, and a generator-unit browser for internal users.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <figure class="figure">
+                            <svg viewBox="0 0 640 250" role="img" aria-labelledby="dgB-title">
+                                <title id="dgB-title">Data flow: ServiceTitan across six tenants feeds NestJS sync and backfill jobs, which run classification and write to PostgreSQL, which powers reporting views and exports.</title>
+                                <defs>
+                                    <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0 10 5 0 10z" /></marker>
+                                </defs>
+                                <rect class="dg-box ext" x="10" y="95" width="130" height="60" rx="5" />
+                                <text class="dg-title" x="75" y="122" text-anchor="middle">ServiceTitan</text>
+                                <text class="dg-sub" x="75" y="139" text-anchor="middle">6 tenants</text>
+
+                                <rect class="dg-box accent" x="175" y="95" width="130" height="60" rx="5" />
+                                <text class="dg-title" x="240" y="122" text-anchor="middle">Sync &amp; backfill</text>
+                                <text class="dg-sub" x="240" y="139" text-anchor="middle">NestJS jobs</text>
+
+                                <rect class="dg-box accent" x="340" y="20" width="130" height="60" rx="5" />
+                                <text class="dg-title" x="405" y="47" text-anchor="middle">Classification</text>
+                                <text class="dg-sub" x="405" y="64" text-anchor="middle">equipment · plans</text>
+
+                                <rect class="dg-box" x="340" y="170" width="130" height="60" rx="5" />
+                                <text class="dg-title" x="405" y="197" text-anchor="middle">PostgreSQL</text>
+                                <text class="dg-sub" x="405" y="214" text-anchor="middle">reporting data</text>
+
+                                <rect class="dg-box" x="505" y="170" width="125" height="60" rx="5" />
+                                <text class="dg-title" x="567" y="197" text-anchor="middle">Reports</text>
+                                <text class="dg-sub" x="567" y="214" text-anchor="middle">UI · exports</text>
+
+                                <path class="dg-line" d="M142 125 H173" marker-end="url(#arrB)" />
+                                <path class="dg-line" d="M240 93 V50 H338" marker-end="url(#arrB)" />
+                                <path class="dg-line" d="M240 157 V200 H338" marker-end="url(#arrB)" />
+                                <path class="dg-line" d="M405 82 V168" marker-end="url(#arrB)" />
+                                <path class="dg-line" d="M472 200 H503" marker-end="url(#arrB)" />
+                            </svg>
+                            <figcaption>Simplified data flow. Dashed box is a third-party platform.</figcaption>
+                        </figure>
+
+                        <h3>Constraints and decisions</h3>
+                        <ul>
+                            <li>Multi-tenant source data means the same concept can be configured differently in each tenant, so classification has to account for that.</li>
+                            <li>A third-party API's defaults are part of the contract. "List all customers" didn't actually mean all customers, and the same pattern had already appeared with another resource.</li>
+                            <li>Large backfills run in staging first and are checked before anything touches production.</li>                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============ 05 Scheduling ============ -->
         <section class="section case" id="scheduling" aria-labelledby="scheduling-title">
             <div class="wrap">
                 <div class="case-head">
-                    <p class="context">01 · Contract engineer, Canter Power Systems · May 2025 – present</p>
+                    <p class="context">05 · Contract engineer, Canter Power Systems · May 2025 – present</p>
                     <h2 id="scheduling-title">Scheduling and messaging platform</h2>
                     <p class="lede">Appointment booking and administration that stays in sync with the calendars staff already use.</p>
                     <ul class="tags" aria-label="Technologies">
@@ -155,178 +497,18 @@
             </div>
         </section>
 
-        <!-- ============ 02 Estimates ============ -->
-        <section class="section case" id="estimates" aria-labelledby="estimates-title">
-            <div class="wrap">
-                <div class="case-head">
-                    <p class="context">02 · Contract engineer, Canter Power Systems · 2025 – 2026</p>
-                    <h2 id="estimates-title">Cross-system estimate and survey platform</h2>
-                    <p class="lede">An estimate starts as a customer inquiry and goes through a site survey, equipment sizing, pricing, and a payment plan. Each step is captured by different people, at different times, in different services.</p>
-                    <ul class="tags" aria-label="Technologies">
-                        <li>React</li><li>TypeScript</li><li>NestJS</li><li>C#/.NET</li><li>ASP.NET Core</li><li>SQL Server</li>
-                    </ul>
-                </div>
-                <dl class="glance">
-                    <div><dt>My role</dt><dd>On a team building the platform, built features across the React UI, NestJS API, and .NET API, and delivered the October 2026 form redesign.</dd></div>
-                    <div><dt>Scope</dt><dd>Four repositories: customer and sales-rep forms, site surveys and photos, load sizing, pricebook, payment schedules.</dd></div>
-                    <div><dt>What changed</dt><dd>Estimates can be saved and resumed, photos can be taken on a phone mid-form, and drafts and records from older form versions keep working.</dd></div>
-                </dl>
-                <div class="case-body">
-                    <div>
-                        <h3>Problem</h3>
-                        <p>Quoting a home standby generator needs a lot of structured information: what the customer wants to power, what the site looks like, which unit fits the load, current pricing, and how payment will be scheduled. Customers and sales reps both fill parts of it in, often over several sessions. The data is spread across a TypeScript integration layer and a .NET core API, and it has to stay consistent as forms change.</p>
-
-                        <h3>Approach</h3>
-                        <ul>
-                            <li>Built multi-step customer and sales-rep estimate forms with saved drafts that stay compatible across form versions.</li>
-                            <li>Implemented load calculations that feed generator selection.</li>
-                            <li>Added structured site surveys with photos, including a "text me the link" handoff so someone on a computer can take the photos on their phone.</li>
-                            <li>Built pricebook and payment-schedule administration in the React admin console, with role-restricted pricebook editing.</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <figure class="figure">
-                            <svg viewBox="0 0 560 300" role="img" aria-labelledby="dgA-title">
-                                <title id="dgA-title">Simplified architecture: estimate forms, an admin console, and a phone photo handoff connect to a NestJS integration API and a C#/.NET core API, which persists to SQL Server.</title>
-                                <defs>
-                                    <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0 10 5 0 10z" /></marker>
-                                </defs>
-                                <rect class="dg-box" x="10" y="20" width="150" height="60" rx="5" />
-                                <text class="dg-title" x="85" y="47" text-anchor="middle">Estimate forms</text>
-                                <text class="dg-sub" x="85" y="64" text-anchor="middle">customer · rep</text>
-
-                                <rect class="dg-box" x="10" y="120" width="150" height="60" rx="5" />
-                                <text class="dg-title" x="85" y="147" text-anchor="middle">Admin console</text>
-                                <text class="dg-sub" x="85" y="164" text-anchor="middle">pricebook · surveys</text>
-
-                                <rect class="dg-box ext" x="10" y="220" width="150" height="60" rx="5" />
-                                <text class="dg-title" x="85" y="247" text-anchor="middle">Phone</text>
-                                <text class="dg-sub" x="85" y="264" text-anchor="middle">photo handoff</text>
-
-                                <rect class="dg-box accent" x="215" y="120" width="140" height="60" rx="5" />
-                                <text class="dg-title" x="285" y="147" text-anchor="middle">Integration API</text>
-                                <text class="dg-sub" x="285" y="164" text-anchor="middle">NestJS</text>
-
-                                <rect class="dg-box accent" x="400" y="20" width="150" height="60" rx="5" />
-                                <text class="dg-title" x="475" y="47" text-anchor="middle">Core API</text>
-                                <text class="dg-sub" x="475" y="64" text-anchor="middle">C#/.NET</text>
-
-                                <rect class="dg-box" x="400" y="220" width="150" height="60" rx="5" />
-                                <text class="dg-title" x="475" y="247" text-anchor="middle">SQL Server</text>
-                                <text class="dg-sub" x="475" y="264" text-anchor="middle">relational data</text>
-
-                                <path class="dg-line" d="M162 42 H398" marker-end="url(#arrA)" />
-                                <text class="dg-label" x="280" y="35" text-anchor="middle">drafts · estimates</text>
-                                <path class="dg-line" d="M162 64 H185 V140 H213" marker-end="url(#arrA)" />
-                                <path class="dg-line" d="M162 150 H213" marker-end="url(#arrA)" />
-                                <path class="dg-line" d="M162 250 H195 V160 H213" marker-end="url(#arrA)" />
-                                <path class="dg-line" d="M357 150 H378 V64 H398" marker-start="url(#arrA)" marker-end="url(#arrA)" />
-                                <path class="dg-line" d="M475 82 V218" marker-end="url(#arrA)" />
-                                <text class="dg-label" x="482" y="154">persistence</text>
-                            </svg>
-                            <figcaption>Simplified architecture. Service names are generalized.</figcaption>
-                        </figure>
-
-                        <h3>Constraints and decisions</h3>
-                        <ul>
-                            <li>A form redesign is also a data migration. Old drafts and older records had to keep working, which meant versioning both the inputs and the reports built on them.</li>
-                            <li>Changes had to ship together across four repositories (client, integration API, core API, and admin UI), so contracts between services were settled before implementation.</li>
-                            <li>The phone handoff created a new failure mode: the customer's computer, still open on an older copy, could overwrite the photos they had just added from their phone. Every save carries the revision it was based on, and the server refuses saves based on an outdated revision.</li>
-                            <li>Uploaded photos are scoped to the lead they belong to and validated server-side, so the public form can't be used to reach other files.</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============ 03 Integration ============ -->
-        <section class="section case" id="integration" aria-labelledby="integration-title">
-            <div class="wrap">
-                <div class="case-head">
-                    <p class="context">03 · Contract engineer, Canter Power Systems · 2026</p>
-                    <h2 id="integration-title">Service operations data integration</h2>
-                    <p class="lede">Synchronizing customer, equipment, and maintenance data from a field-service platform into internal reporting.</p>
-                    <ul class="tags" aria-label="Technologies">
-                        <li>ServiceTitan API</li><li>NestJS</li><li>TypeScript</li><li>PostgreSQL</li><li>Background jobs</li><li>React</li>
-                    </ul>
-                </div>
-                <dl class="glance">
-                    <div><dt>My role</dt><dd>Built the integration end to end, from the first API connection to the reporting UI. Ported a colleague's equipment and membership classification rules into the pipeline.</dd></div>
-                    <div><dt>Scope</dt><dd>Six tenants: incremental sync, backfills, a daily classification pipeline, query APIs, reporting, and CSV exports.</dd></div>
-                    <div><dt>What changed</dt><dd>Previously missing inactive customers now sync with their equipment history, and equipment and memberships are classified for reporting.</dd></div>
-                </dl>
-                <div class="case-body">
-                    <div>
-                        <h3>Problem</h3>
-                        <p>Service history lived in ServiceTitan across six tenants. Internal reporting was missing customers and couldn't reliably tell which equipment was a generator, which service visits were maintenance, or which customers were covered by a maintenance plan or warranty.</p>
-
-                        <h3>Approach</h3>
-                        <ul>
-                            <li>Built incremental synchronization across all six tenants, with a watermark that only moves forward so an interrupted run can't skip records.</li>
-                            <li>Tracked down why customers were missing. The platform's list endpoint silently leaves out inactive customers unless asked for them explicitly, even though those customers still own real equipment and service history.</li>
-                            <li>Combined the classification steps (equipment, service activity, membership types, warranty status) into one ordered daily pipeline, with a shared lock and a "last updated" freshness indicator in the admin UI.</li>
-                            <li>Added chunked seeding so large backfills could run on a smaller staging database without dropping connections, leaving production behavior unchanged.</li>
-                            <li>Built reporting UI, CSV exports with stable IDs for reconciliation, and a generator-unit browser for internal users.</li>
-                        </ul>
-                    </div>
-                    <div>
-                        <figure class="figure">
-                            <svg viewBox="0 0 640 250" role="img" aria-labelledby="dgB-title">
-                                <title id="dgB-title">Data flow: ServiceTitan across six tenants feeds NestJS sync and backfill jobs, which run classification and write to PostgreSQL, which powers reporting views and exports.</title>
-                                <defs>
-                                    <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="dg-arrow" d="M0 0 10 5 0 10z" /></marker>
-                                </defs>
-                                <rect class="dg-box ext" x="10" y="95" width="130" height="60" rx="5" />
-                                <text class="dg-title" x="75" y="122" text-anchor="middle">ServiceTitan</text>
-                                <text class="dg-sub" x="75" y="139" text-anchor="middle">6 tenants</text>
-
-                                <rect class="dg-box accent" x="175" y="95" width="130" height="60" rx="5" />
-                                <text class="dg-title" x="240" y="122" text-anchor="middle">Sync &amp; backfill</text>
-                                <text class="dg-sub" x="240" y="139" text-anchor="middle">NestJS jobs</text>
-
-                                <rect class="dg-box accent" x="340" y="20" width="130" height="60" rx="5" />
-                                <text class="dg-title" x="405" y="47" text-anchor="middle">Classification</text>
-                                <text class="dg-sub" x="405" y="64" text-anchor="middle">equipment · plans</text>
-
-                                <rect class="dg-box" x="340" y="170" width="130" height="60" rx="5" />
-                                <text class="dg-title" x="405" y="197" text-anchor="middle">PostgreSQL</text>
-                                <text class="dg-sub" x="405" y="214" text-anchor="middle">reporting data</text>
-
-                                <rect class="dg-box" x="505" y="170" width="125" height="60" rx="5" />
-                                <text class="dg-title" x="567" y="197" text-anchor="middle">Reports</text>
-                                <text class="dg-sub" x="567" y="214" text-anchor="middle">UI · exports</text>
-
-                                <path class="dg-line" d="M142 125 H173" marker-end="url(#arrB)" />
-                                <path class="dg-line" d="M240 93 V50 H338" marker-end="url(#arrB)" />
-                                <path class="dg-line" d="M240 157 V200 H338" marker-end="url(#arrB)" />
-                                <path class="dg-line" d="M405 82 V168" marker-end="url(#arrB)" />
-                                <path class="dg-line" d="M472 200 H503" marker-end="url(#arrB)" />
-                            </svg>
-                            <figcaption>Simplified data flow. Dashed box is a third-party platform.</figcaption>
-                        </figure>
-
-                        <h3>Constraints and decisions</h3>
-                        <ul>
-                            <li>Multi-tenant source data means the same concept can be configured differently in each tenant, so classification has to account for that.</li>
-                            <li>A third-party API's defaults are part of the contract. "List all customers" didn't actually mean all customers, and the same pattern had already appeared with another resource.</li>
-                            <li>Large backfills run in staging first and are checked before anything touches production.</li>                        </ul>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ============ 04 Reliability ============ -->
+        <!-- ============ 06 Reliability ============ -->
         <section class="section case" id="reliability" aria-labelledby="reliability-title">
             <div class="wrap">
                 <div class="case-head">
-                    <p class="context">04 · Contract engineer, Canter Power Systems · 2025 – 2026</p>
-                    <h2 id="reliability-title">Production reliability and performance</h2>
-                    <p class="lede">Three problems that each had an obvious workaround and a less obvious root cause. The method was the same each time.</p>
+                    <p class="context">06 · Contract engineer, Canter Power Systems · 2025 – 2026</p>
+                    <h2 id="reliability-title">Production reliability and security</h2>
+                    <p class="lede">Problems that each had an obvious workaround and a less obvious root cause. The method was the same each time.</p>
                 </div>
                 <dl class="glance">
-                    <div><dt>My role</dt><dd>Diagnosed and fixed each issue, from reproduction to the deployed fix.</dd></div>
-                    <div><dt>Scope</dt><dd>NestJS and Prisma backend, React and Tailwind build pipeline, service-to-service error handling.</dd></div>
-                    <div><dt>What changed</dt><dd>One shared connection pool per instance, a build that skips unused CSS, and invalid requests that fail once instead of retrying.</dd></div>
+                    <div><dt>My role</dt><dd>Diagnosed and fixed each issue, from reproduction to the deployed fix. For security reports, I also checked findings against production before deciding what to change.</dd></div>
+                    <div><dt>Scope</dt><dd>NestJS and Prisma backend, React and Tailwind build pipeline, CDN caching, service-to-service error handling, and API authentication.</dd></div>
+                    <div><dt>What changed</dt><dd>One shared connection pool per instance, a build that skips unused CSS, invalid requests that fail once, a recovered production site, and user endpoints that no longer return password hashes.</dd></div>
                 </dl>
 
                 <ol class="method" aria-label="Debugging method">
@@ -375,6 +557,32 @@
                             <dd>Mapped foreign-key violations to a 400 that names the failed reference, and left other errors unchanged.</dd>
                             <dt>Result</dt>
                             <dd>Unit tests cover both paths. Invalid requests now fail once, with a clear error.</dd>
+                        </dl>
+                    </article>
+                    <article class="card incident">
+                        <h3>Blank screen in production only</h3>
+                        <dl>
+                            <dt>Symptom</dt>
+                            <dd>Production showed a blank page with a module-loading error. Staging, running the same code, worked.</dd>
+                            <dt>Root cause</dt>
+                            <dd>During a deploy, a request for a JavaScript bundle got the app's HTML fallback, and the CDN cached that response under the bundle's content-hashed filename. Redeploying couldn't fix it, because the filename never changed.</dd>
+                            <dt>Fix</dt>
+                            <dd>Compared the origin URL with the CDN domain to isolate the edge cache, then shipped a real code change so the build produced a new bundle hash.</dd>
+                            <dt>Result</dt>
+                            <dd>Production recovered on the next deploy. The diagnosis is written up so the next person can spot it in minutes.</dd>
+                        </dl>
+                    </article>
+                    <article class="card incident">
+                        <h3>Password hashes in API responses</h3>
+                        <dl>
+                            <dt>Symptom</dt>
+                            <dd>A reviewer noticed the profile endpoint returned the signed-in user's password hash.</dd>
+                            <dt>Root cause</dt>
+                            <dd>Several auth endpoints serialized the full user record, including one that listed every user. The pattern went back to the repository's first commit and had survived an ORM migration.</dd>
+                            <dt>Fix</dt>
+                            <dd>Removed the hash from every user response the same day, with tests. Then audited the API's authentication as a whole and ranked the gaps by risk.</dd>
+                            <dt>Result</dt>
+                            <dd>The leak and the quick wins shipped that day. The remaining gaps went onto a ranked list, and later reports from an outside audit were checked against production before anything changed.</dd>
                         </dl>
                     </article>
                 </div>

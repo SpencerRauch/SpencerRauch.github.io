@@ -61,7 +61,7 @@
                 <div>
                     <p>I came to software after thirteen years in warehouse operations. That's where I learned that a system is only as good as how it behaves on a busy day, when the data is messy and people are relying on it.</p>
                     <p>I went back to school for computer science and graduated from Colorado Technical University in 2024, summa cum laude, with a concentration in software engineering. While studying, I joined Coding Dojo, first as a teaching assistant and then as an instructor, teaching full-stack web development for about three years.</p>
-                    <p>Since May 2025 I've been a contract software engineer, working hands-on in production. I build and maintain business applications that cross React frontends, NestJS and .NET APIs, third-party integrations, and SQL databases. That includes scheduling and calendar sync, estimate workflows, data integration, and the debugging that keeps it all running.</p>
+                    <p>Since May 2025 I've been a contract software engineer, working hands-on in production. I'm now the primary engineer on my client's internal operations platform, with more than 800 merged pull requests across React frontends, NestJS and .NET APIs, third-party integrations, and SQL databases. That includes scheduling and calendar sync, self-serve quoting, a sales pipeline built from email and SMS, payments, data integration, security fixes, and the debugging that keeps it all running.</p>
                     <p>Teaching shows up in how I work. I explain tradeoffs in plain language, write down what I find, and try to leave code and documentation that the next person can pick up without me.</p>
                     <p>I'm based in the Portland, Oregon area. I'm looking primarily for remote roles, and I'm open to hybrid work in Portland. I'm an early riser who already works Eastern time hours, and I prefer it.</p>
                     <div class="actions">
@@ -85,10 +85,12 @@
                             <h3>Contract Software Engineer</h3>
                             <p class="org">Canter Power Systems</p>
                             <ul>
+                                <li>Primary engineer on the company's internal operations platform: 821 merged pull requests in 19 months, including 78% of the admin UI's and 64% of the admin API's, and originated 31 API modules and 8 of 12 .NET domain modules.</li>
+                                <li>Replaced a vendor-owned customer estimate app with a self-serve quoting flow across React Router, NestJS, and C#/.NET. More than 36,000 customer links and 717 completed estimates in three months.</li>
+                                <li>Built a least-privilege Microsoft 365 mail integration and SMS attribution that feed a live sales pipeline.</li>
+                                <li>Built a service portal with Stripe membership checkout and ServiceTitan write-back, on top of ServiceTitan synchronization and classification across six tenants.</li>
                                 <li>Built a scheduling service with two-way Outlook calendar sync via Cronofy, role-aware admin tooling, and automated SMS and email messaging, and continue to maintain it.</li>
-                                <li>Contributed to a cross-system estimate and site-survey platform spanning React, NestJS, and C#/.NET, including an October 2026 redesign across four repositories.</li>
-                                <li>Built ServiceTitan data synchronization, classification, and reporting across six tenants.</li>
-                                <li>Fixed production reliability and performance problems, including database connection exhaustion and slow builds.</li>
+                                <li>Fixed production reliability and security problems, including database connection exhaustion, a poisoned CDN cache, and password hashes exposed in API responses.</li>
                             </ul>
                         </div>
                     </li>
@@ -149,11 +151,11 @@
                     <p class="note">The first five rows are tools I use in production. The last row is from coursework, teaching, and earlier projects.</p>
                 </div>
                 <ul class="facts">
-                    <li><span class="k">Frontend</span><span>React, TypeScript, JavaScript, Vite, Redux, Tailwind, HTML/CSS</span></li>
+                    <li><span class="k">Frontend</span><span>React, React Router, Next.js, TypeScript, JavaScript, Vite, Redux, Tailwind, HTML/CSS</span></li>
                     <li><span class="k">Backend</span><span>NestJS, Node.js, C#/.NET, ASP.NET Core, REST APIs, OAuth, webhooks</span></li>
-                    <li><span class="k">Data</span><span>PostgreSQL, SQL Server, Prisma, Dapper, Redis</span></li>
-                    <li><span class="k">Delivery</span><span>Git, CI/CD, AWS, Cloudflare, background jobs, role-based security</span></li>
-                    <li><span class="k">Integrations</span><span>Cronofy, Microsoft Outlook, ServiceTitan, SMS and email providers</span></li>
+                    <li><span class="k">Data</span><span>PostgreSQL, SQL Server, MongoDB, Prisma, Dapper, Redis</span></li>
+                    <li><span class="k">Delivery</span><span>Git, CI/CD, AWS, Azure, Cloudflare, background jobs, role-based security, AI-assisted development with automated code review</span></li>
+                    <li><span class="k">Integrations</span><span>Microsoft 365 (Graph, Entra ID), Stripe, ServiceTitan, Cronofy, SMS and email providers</span></li>
                     <li><span class="k">Also</span><span>Python, Java, MySQL, Flask, .NET MVC</span></li>
                 </ul>
             </div>

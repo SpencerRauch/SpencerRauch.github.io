@@ -612,6 +612,35 @@ a.card:hover {
     }
 }
 
+/* ---------- Contribution stats ---------- */
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 1rem 2rem;
+    margin: 2rem 0 0;
+    padding: 1.25rem 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+.stats div {
+    margin: 0;
+}
+
+.stats dt {
+    font-family: var(--font-mono);
+    font-size: 1.6rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--accent);
+}
+
+.stats dd {
+    margin: .3rem 0 0;
+    font-size: .9rem;
+    color: var(--muted);
+}
+
 .case {
     scroll-margin-top: 4.5rem;
 }
